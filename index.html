@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¡Adventus!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@400;600&family=Sorts+Mill+Goudy:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noche:#1d1640;
+  --violeta:#4b3585;
+  --alba:#e88f9c;
+  --sol:#ffc247;
+  --papel:#fdf9ff;
+  --tinta:#2d2254;
+  --rojo:#b4283c;
+  --pino:#1f5c43;
+  --titulo:"Grenze Gotisch", "Palatino Linotype", serif;
+  --texto:"Sorts Mill Goudy", Georgia, serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:var(--noche);
+  color:var(--tinta);
+  font:clamp(1.15rem,4.4vw,1.35rem)/1.75 var(--texto);
+  overflow-x:hidden;
+}
+
+/* ---------- Cielo: noche que amanece con la lectura ---------- */
+.cielo{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.cielo::before,.cielo::after{content:"";position:absolute;inset:0}
+.cielo::before{background:linear-gradient(#171134,var(--violeta))}
+.cielo::after{
+  background:linear-gradient(#6f5aa8 0%,var(--alba) 55%,#ffd98a 100%);
+  opacity:var(--amanecer,0);
+}
+.estrellas{position:absolute;inset:0;z-index:1;opacity:calc(1 - var(--amanecer,0))}
+.estrellas i{
+  position:absolute;border-radius:50%;background:#fff;
+  animation:titilar 4s ease-in-out infinite;
+}
+@keyframes titilar{50%{opacity:.25}}
+
+/* ---------- Ventana de adviento (portada) ---------- */
+.portada{
+  display:none;
+  min-height:100vh;min-height:100svh;
+  flex-direction:column;align-items:center;justify-content:center;
+  gap:1.6rem;padding:1.5rem;
+}
+.js .portada{display:flex}
+.js .carta{display:none}
+.js .abierta .portada{display:none}
+.js .abierta .carta{display:block}
+
+.ventana{
+  position:relative;
+  width:min(78vw,320px);aspect-ratio:3/4;
+  border:0;cursor:pointer;
+  background:radial-gradient(circle at 50% 45%,#fff3c4,var(--sol) 55%,#c9772f);
+  border-radius:999px 999px 8px 8px;
+  perspective:1100px;
+  box-shadow:0 0 0 10px #d9a441,0 0 70px 12px rgba(255,194,71,.28);
+}
+.ventana:focus-visible{outline:3px solid #fff;outline-offset:16px}
+.postigo{
+  position:absolute;top:0;bottom:0;width:50%;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 31px,rgba(0,0,0,.2) 31px 33px),
+    linear-gradient(#5a41a0,#33245f);
+  transition:transform 1.3s cubic-bezier(.6,0,.2,1);
+}
+.postigo.izq{left:0;border-radius:100% 0 0 8px/37.5% 0 0 8px;transform-origin:left}
+.postigo.der{right:0;border-radius:0 100% 8px 0/0 37.5% 8px 0;transform-origin:right;border-left:2px solid var(--sol)}
+.postigo::after{
+  content:"";position:absolute;top:58%;width:13px;height:13px;border-radius:50%;
+  background:var(--sol);
+}
+.izq::after{right:12px}
+.der::after{left:12px}
+.ventana:hover .izq{transform:rotateY(-14deg)}
+.ventana:hover .der{transform:rotateY(14deg)}
+.abriendo .ventana .izq{transform:rotateY(-108deg)}
+.abriendo .ventana .der{transform:rotateY(108deg)}
+.estrella-guia{
+  position:absolute;left:50%;top:26%;width:62px;height:62px;
+  transform:translate(-50%,-50%);z-index:2;fill:#ffe9a8;
+  filter:drop-shadow(0 0 10px var(--sol));
+  transition:opacity .4s;
+}
+.abriendo .estrella-guia{opacity:0}
+.invitacion{color:#fff;text-align:center;font-style:italic;background:rgba(29,22,64,.88);border-radius:999px;padding:.3rem 1.2rem}
+
+/* ---------- La carta ---------- */
+.carta{
+  position:relative;
+  max-width:640px;
+  margin:clamp(1rem,6vh,4rem) auto;
+  background:var(--papel);
+  border-radius:320px 320px 6px 6px;
+  box-shadow:0 30px 70px rgba(10,5,35,.45);
+  text-align:center;
+  overflow:hidden;
+}
+.carta:focus{outline:none}
+.js .abierta .carta{animation:llegar 1.1s ease both}
+@keyframes llegar{from{opacity:0;transform:translateY(40px)}}
+@media (max-width:680px){
+  .carta{margin:1rem .7rem;border-radius:180px 180px 6px 6px}
+}
+
+h1{
+  font:600 clamp(3.4rem,16vw,6.2rem)/1 var(--titulo);
+  color:var(--rojo);
+  padding:clamp(5rem,14vw,7.5rem) .5rem .6rem;
+}
+.estrofa{padding:0 .8rem}
+.estrofa p{font-style:italic;font-size:min(1em,4.7vw);text-wrap:balance}
+
+/* ---------- Las cuatro velas ---------- */
+.corona{
+  list-style:none;
+  margin:4.5rem auto;
+  padding:0 1.4rem;
+  max-width:420px;
+  text-align:left;
+}
+.corona li{
+  display:grid;grid-template-columns:44px 1fr;align-items:end;gap:1.1rem;
+  min-height:118px;
+  padding-bottom:.4rem;
+}
+.vela{width:44px;height:96px;overflow:visible}
+.llama{transform-origin:22px 34px;transition:transform .7s cubic-bezier(.3,1.6,.5,1),opacity .5s}
+.halo{transition:opacity 1s}
+.js .corona li .llama{transform:scale(0);opacity:0}
+.js .corona li .halo{opacity:0}
+.js .corona li.vista .llama{transform:scale(1);opacity:1}
+.js .corona li.vista .halo{opacity:1}
+.fuego{transform-origin:22px 34px;animation:arder 1.7s ease-in-out infinite alternate}
+@keyframes arder{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.92,1.09) rotate(2.5deg)}}
+.corona span{padding-bottom:.35rem}
+
+/* ---------- Sonríe ---------- */
+.sonrie{
+  font:600 clamp(3.8rem,19vw,7.4rem)/1.1 var(--titulo);
+  color:var(--pino);
+  margin:5.5rem 0 3.5rem;
+}
+.js .sonrie{opacity:0;transform:scale(.7);transition:opacity .8s,transform .9s cubic-bezier(.3,1.7,.5,1)}
+.js .sonrie.vista{opacity:1;transform:none}
+
+.deseos{padding:0 1.6rem;max-width:480px;margin:0 auto}
+.deseos p{margin-bottom:3.2rem;text-wrap:balance}
+
+.mariposa{display:block;width:76px;height:60px;margin:0 auto 3rem;overflow:visible}
+.ala{transform-origin:40px 30px;animation:aletear .55s ease-in-out infinite alternate}
+@keyframes aletear{to{transform:scaleX(.35)}}
+.js .mariposa{opacity:0}
+.js .mariposa.vista{animation:volar 4.5s cubic-bezier(.35,.1,.3,1) both}
+@keyframes volar{
+  0%{opacity:0;transform:translate(-45vw,90px) rotate(25deg)}
+  20%{opacity:1}
+  40%{transform:translate(90px,-35px) rotate(-18deg)}
+  70%{transform:translate(-60px,10px) rotate(14deg)}
+  100%{opacity:1;transform:none}
+}
+
+/* ---------- El sol ---------- */
+.final{
+  position:relative;
+  height:clamp(230px,50vw,300px);
+  overflow:hidden;
+}
+.sol{
+  position:absolute;left:50%;bottom:0;
+  width:640px;height:320px;margin-left:-320px;
+  overflow:visible;
+}
+.js .sol{transform:translateY(190px);transition:transform 2.6s cubic-bezier(.2,.6,.2,1)}
+.js .sol.vista{transform:none}
+
+/* ---------- Navidad ---------- */
+.nieve{position:absolute;inset:0;z-index:2}
+.nieve i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:nevar linear infinite}
+@keyframes nevar{to{transform:translate(40px,105vh)}}
+.paisaje{position:absolute;left:0;bottom:0;width:100%;height:clamp(200px,20vw,400px);z-index:1}
+
+.guirnalda{position:absolute;top:0;left:0;width:100%;height:64px;z-index:5;pointer-events:none}
+.luz{animation:parpadeo 2.4s ease-in-out infinite}
+@keyframes parpadeo{50%{opacity:.4}}
+
+.carta::before{
+  content:"";position:absolute;inset:11px;
+  border:2px solid var(--rojo);outline:1px solid var(--pino);outline-offset:3px;
+  border-radius:inherit;pointer-events:none;
+}
+.acebo{display:block;width:120px;height:56px;margin:0 auto 1.4rem}
+.adorno{position:absolute;left:50%;top:-26px;width:130px;height:61px;transform:translateX(-50%);z-index:3}
+.bosque{position:absolute;left:0;bottom:0;width:100%;height:46%}
+
+.musica{
+  position:fixed;right:14px;bottom:14px;z-index:6;
+  font:italic 1rem var(--texto);color:#fff;background:var(--rojo);
+  border:2px solid #ffd98a;border-radius:999px;padding:.55rem 1.1rem;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.3);
+}
+.musica:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+.colgantes{position:fixed;top:0;width:150px;height:340px;z-index:4;pointer-events:none;display:none}
+.colgantes.a{left:0}
+.colgantes.b{right:0;transform:scaleX(-1)}
+.vaiven{transform-box:fill-box;transform-origin:50% 0;animation:mecer 3.6s ease-in-out infinite alternate}
+@keyframes mecer{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@media (min-width:960px){.colgantes{display:block}}
+.js .abierta .carta{margin-bottom:clamp(200px,20vw,320px)}
+.esferas{display:block;width:220px;height:80px;margin:4rem auto -3rem}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .nieve{display:none}
+  .js .mariposa{opacity:1}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="hojas" viewBox="0 0 120 56">
+    <g fill="#1f5c43" stroke="#143d2c" stroke-width="1">
+      <path d="M58 30Q50 14 40 20Q36 8 24 17Q15 11 4 24Q16 26 17 36Q29 31 33 42Q43 32 58 30Z"/>
+      <path d="M62 30Q70 14 80 20Q84 8 96 17Q105 11 116 24Q104 26 103 36Q91 31 87 42Q77 32 62 30Z"/>
+    </g>
+    <path d="M55 29Q35 24 10 24M65 29Q85 24 110 24" fill="none" stroke="#7fb093" stroke-width="1"/>
+    <g fill="#b4283c"><circle cx="53" cy="31" r="8"/><circle cx="67" cy="31" r="8"/><circle cx="60" cy="20" r="8"/></g>
+    <g fill="#fff" opacity=".7"><circle cx="50" cy="28" r="2"/><circle cx="64" cy="28" r="2"/><circle cx="57" cy="17" r="2"/></g>
+  </symbol>
+</svg>
+
+<div class="cielo" aria-hidden="true">
+  <div class="estrellas" id="estrellas"></div>
+  <svg class="paisaje" id="paisaje" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 150Q220 70 480 140T900 130T1200 110V240H0Z" fill="#b9c2ee"/>
+    <g class="pinos"></g>
+    <path d="M0 200Q300 150 620 205T1200 185V240H0Z" fill="#eef1ff"/>
+    <g class="fiesta"></g>
+  </svg>
+  <div class="nieve" id="nieve"></div>
+</div>
+<svg class="guirnalda" id="guirnalda" aria-hidden="true"></svg>
+<svg class="colgantes a" aria-hidden="true"></svg>
+<svg class="colgantes b" aria-hidden="true"></svg>
+<button class="musica" id="musica" type="button" hidden>Pausar música</button>
+
+<div id="escena">
+  <section class="portada">
+    <button class="ventana" id="abrir" type="button" aria-label="Abrir tu carta">
+      <span class="postigo izq"></span>
+      <span class="postigo der"></span>
+      <svg class="adorno" aria-hidden="true"><use href="#hojas"/></svg>
+      <svg class="estrella-guia" viewBox="-50 -50 100 100" aria-hidden="true">
+        <path d="M0-50 C4-12 12-4 50 0 C12 4 4 12 0 50 C-4 12 -12 4 -50 0 C-12-4 -4-12 0-50Z"/>
+      </svg>
+    </button>
+    <p class="invitacion">Toca la ventana, hay una carta para ti</p>
+  </section>
+
+  <main class="carta" id="carta" tabindex="-1">
+    <h1>¡Adventus!</h1>
+    <svg class="acebo" aria-hidden="true"><use href="#hojas"/></svg>
+
+    <div class="estrofa">
+      <p>Aquel que se anuncia<br>
+      Aquel palpable en tu fina emoción<br>
+      tesoro dentro de la primavera de tu alma</p>
+    </div>
+
+    <ul class="corona" id="corona">
+      <li><span>Se acerca navidad</span></li>
+      <li><span>se acerca un año más</span></li>
+      <li><span>se acerca el futuro</span></li>
+      <li><span>Se asoman tus ángeles</span></li>
+    </ul>
+
+    <svg class="esferas" id="esferas" viewBox="0 0 220 80" aria-hidden="true"></svg>
+    <h2 class="sonrie revelar">¡Sonríe!</h2>
+
+    <div class="deseos">
+      <svg class="mariposa revelar" viewBox="0 0 80 60" aria-hidden="true">
+        <g class="ala">
+          <path d="M39 29C28 2 3-3 4 14c1 14 18 19 35 16Z" fill="#8a63c9"/>
+          <path d="M39 31C22 30 9 38 15 50c6 11 20 3 24-19Z" fill="#e88f9c"/>
+          <path d="M41 29C52 2 77-3 76 14c-1 14-18 19-35 16Z" fill="#8a63c9"/>
+          <path d="M41 31c17-1 30 7 24 19-6 11-20 3-24-19Z" fill="#e88f9c"/>
+          <circle cx="16" cy="14" r="4" fill="#ffd98a"/><circle cx="64" cy="14" r="4" fill="#ffd98a"/>
+        </g>
+        <path d="M40 18v27M40 19q-3-11-10-14M40 19q3-11 10-14" fill="none" stroke="#2d2254" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <p>Sonríe y vuela como una mariposa lejos del dolor</p>
+      <p>Sonríe y trae a ti la eterna felicidad</p>
+      <p>Sonríe y sigue sonriendo, para que el sol radiante ilumine tu camino.</p>
+    </div>
+
+    <div class="final" aria-hidden="true">
+      <svg class="sol revelar" viewBox="-320 -320 640 320">
+        <g id="rayos" stroke="#ffc247" stroke-width="5" stroke-linecap="round"></g>
+        <circle r="118" fill="#ffc247"/>
+        <circle r="88" fill="#ffd76e"/>
+        <g fill="none" stroke="#8a4b16" stroke-width="5" stroke-linecap="round">
+          <path d="M-44-62q13-14 26 0M18-62q13-14 26 0M-34-36q34 30 68 0"/>
+        </g>
+      </svg>
+      <svg class="bosque" id="bosque" viewBox="0 0 640 140" preserveAspectRatio="xMidYMax slice">
+        <g class="pinos"></g>
+        <path d="M0 118Q160 92 320 122T640 112V140H0Z" fill="#dfe5fb"/>
+        <g class="fiesta"></g>
+      </svg>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const raiz = document.documentElement;
+  const escena = document.getElementById('escena');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Estrellas
+  const cielo = document.getElementById('estrellas');
+  for (let i = 0; i < 70; i++) {
+    const e = document.createElement('i');
+    const t = Math.random() * 2 + 1;
+    e.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;width:${t}px;height:${t}px;animation-delay:${-Math.random()*4}s`;
+    cielo.appendChild(e);
+  }
+
+  // Nieve
+  const nieve = document.getElementById('nieve');
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('i');
+    const t = Math.random() * 4 + 2, d = Math.random() * 10 + 8;
+    c.style.cssText = `left:${Math.random()*100}%;width:${t}px;height:${t}px;opacity:${t/6};animation-duration:${d}s;animation-delay:${-Math.random()*d}s`;
+    nieve.appendChild(c);
+  }
+
+  // Pinos
+  const pino = (x, base, h) => {
+    const a = h * .34;
+    const piso = (y, w, alto) => `<path d="M${x} ${y-alto}L${x+w} ${y}H${x-w}Z" fill="#1f5c43"/><path d="M${x} ${y-alto}l${w*.3} ${alto*.3}q${-w*.3} ${-alto*.08} ${-w*.6} 0Z" fill="#fff"/>`;
+    return `<rect x="${x-h*.04}" y="${base-h*.12}" width="${h*.08}" height="${h*.14}" fill="#5b3a29"/>`
+      + piso(base-h*.1, a, h*.45) + piso(base-h*.32, a*.8, h*.4) + piso(base-h*.54, a*.6, h*.46);
+  };
+  const COLORES = ['#ff5a5f','#ffd23f','#5ad1ff','#ff8ad0'];
+  const estrella = (x, y, s) =>
+    `<path class="luz" transform="translate(${x} ${y}) scale(${s/50})" d="M0-50L14-16L50-14L22 9L31 45L0 25L-31 45L-22 9L-50-14L-14-16Z" fill="#ffd23f"/>`;
+  const esfera = (x, y, radio, color, i) =>
+    `<circle class="luz" style="animation-delay:${-i*.37}s" cx="${x}" cy="${y}" r="${radio}" fill="${color}"/>`;
+
+  const arbol = (x, base, h) => pino(x, base, h)
+    + [[-.2,.16],[0,.2],[.2,.15],[-.12,.38],[.11,.42],[-.07,.62],[.06,.7]]
+      .map(([dx, dy], i) => esfera(x + dx*h, base - dy*h, h*.032, COLORES[i % 4], i)).join('')
+    + estrella(x, base - h, h*.11);
+
+  const regalo = (x, base, s, caja, cinta) => `<g transform="translate(${x} ${base}) scale(${s/40})">
+    <rect x="-20" y="-30" width="40" height="30" rx="2" fill="${caja}"/>
+    <rect x="-23" y="-38" width="46" height="10" rx="2" fill="${caja}" stroke="#fff" stroke-opacity=".5"/>
+    <rect x="-4" y="-38" width="8" height="38" fill="${cinta}"/>
+    <path d="M0-38C-8-56-22-46 0-38C22-46 8-56 0-38Z" fill="${cinta}"/></g>`;
+
+  const muneco = (x, base, s) => `<g transform="translate(${x} ${base}) scale(${s/100})">
+    <g fill="#fff" stroke="#b9c2ee" stroke-width="2"><circle cy="-24" r="26"/><circle cy="-61" r="18"/><circle cy="-88" r="13"/></g>
+    <path d="M-17-64L-36-80M17-64L36-80" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-13-79Q0-71 13-79L13-72Q0-65-13-72Z" fill="#b4283c"/><path d="M6-74l10 20-8 3-7-21Z" fill="#b4283c"/>
+    <path d="M-13-97H13V-101H9V-118H-9V-101H-13Z" fill="#2d2254"/><rect x="-9" y="-106" width="18" height="5" fill="#b4283c"/>
+    <g fill="#2d2254"><circle cx="-5" cy="-91" r="2"/><circle cx="5" cy="-91" r="2"/><circle cy="-60" r="2.5"/><circle cy="-50" r="2.5"/></g>
+    <path d="M0-88L14-85L0-83Z" fill="#ff8a2a"/><path d="M-6-82Q0-78 6-82" fill="none" stroke="#2d2254" stroke-width="1.5"/></g>`;
+
+  const baston = (x, base, s) => `<g transform="translate(${x} ${base}) scale(${s/60})" fill="none" stroke-width="8" stroke-linecap="round">
+    <path d="M0 0V-45a11 11 0 0 1 22 0" stroke="#fff"/><path d="M0 0V-45a11 11 0 0 1 22 0" stroke="#b4283c" stroke-dasharray="6 9"/></g>`;
+
+  const dibujar = (selector, lista) => document.querySelector(selector).innerHTML = lista.join('');
+
+  // Bosque del fondo
+  dibujar('#paisaje .pinos', [[20,180,85],[75,170,65],[215,160,80],[300,170,115],[355,180,70],[440,190,95],[545,195,60],
+    [640,200,85],[740,190,70],[810,180,115],[895,180,75],[985,175,95],[1100,170,70],[1185,180,100]]
+    .map(a => pino(...a)));
+  dibujar('#paisaje .fiesta', [
+    arbol(140,222,175), arbol(1055,225,185), arbol(480,228,110), arbol(730,230,100),
+    muneco(250,226,90), muneco(870,228,70),
+    regalo(190,230,34,'#b4283c','#ffd23f'), regalo(96,232,26,'#4b8fd6','#fff'),
+    regalo(1002,232,36,'#2f9e6a','#ff5a5f'), regalo(1112,230,28,'#8a63c9','#ffd23f'),
+    regalo(560,232,24,'#b4283c','#fff'), regalo(675,234,28,'#ff8ad0','#fff'),
+    baston(330,232,52), baston(935,234,48)]);
+
+  // Escena del final de la carta, delante del sol
+  dibujar('#bosque .pinos', [[110,122,70],[535,122,65]].map(a => pino(...a)));
+  dibujar('#bosque .fiesta', [
+    arbol(150,132,105), arbol(500,132,112), muneco(205,134,62),
+    regalo(444,134,28,'#b4283c','#ffd23f'), regalo(472,137,20,'#4b8fd6','#fff'),
+    baston(250,136,34), baston(405,136,34)]);
+
+  // Esferas antes de "¡Sonríe!"
+  dibujar('#esferas', [[30,26,'#b4283c'],[70,46,'#ffc247'],[110,34,'#1f5c43'],[150,50,'#8a63c9'],[190,24,'#4b8fd6']]
+    .map(([x, y, c], i) => `<g class="vaiven" style="animation-delay:${-i*.7}s">
+      <path d="M${x} 0V${y}" stroke="#d9a441" stroke-width="1.5"/><rect x="${x-5}" y="${y-3}" width="10" height="7" fill="#d9a441"/>
+      <circle cx="${x}" cy="${y+17}" r="15" fill="${c}"/><circle cx="${x-5}" cy="${y+12}" r="4" fill="#fff" opacity=".6"/></g>`));
+
+  // Adornos colgantes a los lados (pantallas anchas)
+  document.querySelectorAll('.colgantes').forEach(svg => svg.innerHTML = [[28,170,'#b4283c'],[70,250,'#ffd23f'],[112,120,'#4b8fd6']]
+    .map(([x, y, c], i) => `<g class="vaiven" style="animation-delay:${-i*1.1}s">
+      <path d="M${x} 0V${y}" stroke="#d9a441" stroke-width="1.5"/>
+      ${i === 1 ? estrella(x, y + 22, 24) : `<rect x="${x-6}" y="${y-3}" width="12" height="8" fill="#d9a441"/><circle cx="${x}" cy="${y+22}" r="19" fill="${c}"/><circle cx="${x-6}" cy="${y+16}" r="5" fill="#fff" opacity=".55"/>`}
+    </g>`).join(''));
+
+  // Guirnalda de pino con luces
+  const guirnalda = document.getElementById('guirnalda');
+  const colgar = () => {
+    const tramos = Math.max(2, Math.round(innerWidth / 220)), w = innerWidth / tramos;
+    const colores = ['#ff5a5f','#ffd23f','#5ad1ff','#7dde86'];
+    let s = '';
+    for (let i = 0; i < tramos; i++) {
+      const x = i * w;
+      const cuerda = `M${x} 4Q${x+w/2} 56 ${x+w} 4`;
+      s += `<path d="${cuerda}" fill="none" stroke="#1f5c43" stroke-width="13" stroke-dasharray="3 4"/>`
+        + `<path d="${cuerda}" fill="none" stroke="#2c7a58" stroke-width="5"/>`;
+      [.2,.4,.6,.8].forEach((k, j) => {
+        const y = 4 + 104 * k * (1 - k);
+        s += `<circle class="luz" style="animation-delay:${-((i*4+j)%5)*.5}s" cx="${x+w*k}" cy="${y+10}" r="6" fill="${colores[(i*4+j)%4]}"/>`;
+      });
+      s += `<circle cx="${x}" cy="8" r="8" fill="#b4283c"/>`;
+    }
+    guirnalda.innerHTML = s;
+  };
+  colgar();
+  addEventListener('resize', colgar);
+
+  // Música: musica.mp3 si está junto a la página; si no, "Noche de paz" en cajita de música
+  const boton = document.getElementById('musica');
+  const mp3 = new Audio('musica.mp3');
+  mp3.loop = true;
+  mp3.volume = .6;
+  let ctx, usarMp3 = true, sonando = false, fin = 0;
+
+  // [nota MIDI, duración en corcheas]
+  const melodia = `67:3 69:1 67:2 64:6 67:3 69:1 67:2 64:6 74:4 74:2 71:6 72:4 72:2 67:6
+    69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6 69:4 69:2 72:3 71:1 69:2 67:3 69:1 67:2 64:6
+    74:4 74:2 77:3 74:1 71:2 72:6 76:6 72:2 67:2 64:2 67:3 65:1 62:2 60:12`
+    .trim().split(/\s+/).map(n => n.split(':').map(Number));
+  const C = [48,55], G = [43,53], F = [41,57];
+  const bajos = [C,C,C,C,G,G,C,C,F,F,C,C,F,F,C,C,G,G,C,C,C,G,C,C];
+  const PULSO = .34;
+
+  const nota = (midi, cuando, dura, volumen) => {
+    const f = 440 * 2 ** ((midi - 69) / 12);
+    [[1, volumen], [2, volumen * .25]].forEach(([armonico, v]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f * armonico;
+      g.gain.setValueAtTime(0, cuando);
+      g.gain.linearRampToValueAtTime(v, cuando + .02);
+      g.gain.exponentialRampToValueAtTime(.001, cuando + dura + .5);
+      o.connect(g).connect(ctx.destination);
+      o.start(cuando);
+      o.stop(cuando + dura + .6);
+    });
+  };
+  const tocarVillancico = () => {
+    if (fin - ctx.currentTime > 1) return;
+    const inicio = Math.max(fin, ctx.currentTime + .1);
+    let t = inicio;
+    melodia.forEach(([m, d]) => { nota(m + 12, t, d * PULSO, .14); t += d * PULSO; });
+    bajos.forEach((acorde, i) => acorde.forEach((m, j) =>
+      nota(m, inicio + (i * 6 + j * 3) * PULSO, 3 * PULSO, .06)));
+    fin = t + 2;
+  };
+  const preparar = () => {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+  };
+  const cajita = () => {
+    usarMp3 = false;
+    preparar();
+    tocarVillancico();
+  };
+  setInterval(() => sonando && !usarMp3 && tocarVillancico(), 500);
+
+  const musica = encender => {
+    sonando = encender;
+    boton.textContent = encender ? 'Pausar música' : 'Poner música';
+    if (!encender) { mp3.pause(); if (ctx) ctx.suspend(); return; }
+    preparar(); // dentro del toque, para que el celular permita el sonido
+    if (!usarMp3) return tocarVillancico();
+    mp3.play().then(() => { if (!sonando) mp3.pause(); })
+      .catch(() => { if (sonando) cajita(); });
+  };
+  boton.addEventListener('click', () => musica(!sonando));
+
+  // Velas de la corona
+  document.querySelectorAll('#corona li').forEach(li => li.insertAdjacentHTML('afterbegin', `
+    <svg class="vela" viewBox="0 0 44 96" aria-hidden="true">
+      <circle class="halo" cx="22" cy="22" r="32" fill="#ffc247" fill-opacity=".22"/>
+      <rect x="11" y="40" width="22" height="56" rx="3" fill="#b4283c"/>
+      <rect x="14" y="40" width="4" height="56" fill="#d95b6a"/>
+      <path d="M22 40v-7" stroke="#2d2254" stroke-width="2"/>
+      <use href="#hojas" x="-8" y="80" width="60" height="28"/>
+      <g class="llama"><g class="fuego">
+        <path d="M22 2C32 16 34 24 31 29c-4 7-14 7-18 0-3-5-1-13 9-27Z" fill="#ffab2e"/>
+        <path d="M22 17c5 7 6 11 4 14-2 3-6 3-8 0-2-3-1-7 4-14Z" fill="#fff0b0"/>
+      </g></g>
+    </svg>`));
+
+  // Rayos del sol
+  let rayos = '';
+  for (let a = 180; a <= 360; a += 12) {
+    const r = a * Math.PI / 180, largo = (a / 12) % 2 ? 178 : 215;
+    rayos += `<line x1="${Math.cos(r)*140}" y1="${Math.sin(r)*140}" x2="${Math.cos(r)*largo}" y2="${Math.sin(r)*largo}"/>`;
+  }
+  document.getElementById('rayos').innerHTML = rayos;
+
+  // El cielo amanece según se avanza en la carta
+  const amanecer = () => {
+    const total = raiz.scrollHeight - innerHeight;
+    const abierta = escena.classList.contains('abierta');
+    raiz.style.setProperty('--amanecer', abierta && total > 0 ? Math.min(1, scrollY / total) : 0);
+  };
+  addEventListener('scroll', amanecer, { passive: true });
+  addEventListener('resize', amanecer);
+
+  // Cada elemento despierta al llegar a él
+  const revelar = () => {
+    const ojo = new IntersectionObserver(entradas => entradas.forEach(x => {
+      if (x.isIntersecting) { x.target.classList.add('vista'); ojo.unobserve(x.target); }
+    }), { rootMargin: '0px 0px -18% 0px' });
+    document.querySelectorAll('#corona li, .revelar:not(.sol)').forEach(el => ojo.observe(el));
+
+    // El sol empieza oculto bajo el borde, así que se observa su contenedor
+    new IntersectionObserver(([x], o) => {
+      if (x.isIntersecting) { document.querySelector('.sol').classList.add('vista'); o.disconnect(); }
+    }, { threshold: .5 }).observe(document.querySelector('.final'));
+  };
+
+  document.getElementById('abrir').addEventListener('click', () => {
+    escena.classList.add('abriendo');
+    boton.hidden = false;
+    musica(true);
+    setTimeout(() => {
+      escena.classList.add('abierta');
+      scrollTo(0, 0);
+      document.getElementById('carta').focus({ preventScroll: true });
+      revelar();
+      amanecer();
+    }, quieto ? 0 : 1300);
+  }, { once: true });
+})();
+</script>
+</body>
+</html>
